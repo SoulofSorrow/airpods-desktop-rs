@@ -1,0 +1,182 @@
+name: Windows
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*.*.*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check release version
+        id: version
+        run: |
+          $cargo = Get-Content Cargo.toml -Raw
+          $match = [regex]::Match($cargo, '(?s)\[workspace\.package\].*?\nversion\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"')
+          if (-not $match.Success) {
+            throw 'Unable to read the workspace version from Cargo.toml.'
+          }
+          $version = $match.Groups[1].Value
+          foreach ($file in 'package.json', 'src-tauri/tauri.conf.json') {
+            $fileVersion = (Get-Content $file -Raw | ConvertFrom-Json).version
+            if ($fileVersion -ne $version) {
+              throw "$file has version $fileVersion, Cargo.toml has $version."
+            }
+          }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match v$version."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lint
+        run: |
+          cargo fmt --all -- --check
+          if ($LASTEXITCODE -ne 0) { throw 'rustfmt found unformatted code.' }
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw 'clippy failed.' }
+          npm run typecheck
+          if ($LASTEXITCODE -ne 0) { throw 'vue-tsc failed.' }
+          python tools/third-party-licenses/generate.py --check
+          if ($LASTEXITCODE -ne 0) { throw 'THIRD_PARTY_LICENSES.md is out of date; run make licenses.' }
+
+      - name: Test
+        run: |
+          cargo test --workspace --locked
+          if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed.' }
+          npm test
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend tests failed.' }
+
+      - name: Build installer
+        env:
+          # Set by `make updater-key`. Without them the build cannot install updates itself and
+          # only links to the release page.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APD_UPDATER_PUBKEY: ${{ vars.UPDATER_PUBKEY }}
+        run: |
+          $signed = [bool]$env:TAURI_SIGNING_PRIVATE_KEY
+          if ($signed -ne [bool]$env:APD_UPDATER_PUBKEY) {
+            throw 'Set both the TAURI_SIGNING_PRIVATE_KEY secret and the UPDATER_PUBKEY variable, or neither.'
+          }
+          if (-not $signed -and $env:GITHUB_REF_TYPE -eq 'tag') {
+            throw 'Releases must be signed for the updater; run make updater-key first.'
+          }
+          $arguments = @('run', 'tauri', 'build', '--', '--bundles', 'nsis', '--ci')
+          if ($signed) {
+            '{"bundle":{"createUpdaterArtifacts":true}}' | Set-Content -Encoding utf8NoBOM updater.conf.json
+            $arguments += @('--config', 'updater.conf.json')
+          } else {
+            'Unsigned build: the app cannot install updates itself.' >> $env:GITHUB_STEP_SUMMARY
+          }
+          & npm @arguments
+          if ($LASTEXITCODE -ne 0) { throw 'tauri build failed.' }
+
+      - name: Collect installer
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          $installer = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          if (-not $installer) {
+            throw 'The NSIS installer was not generated.'
+          }
+          New-Item -ItemType Directory -Force dist-release | Out-Null
+          $name = "AirPodsDesktop-$env:VERSION-x64-setup.exe"
+          $target = "dist-release/$name"
+          Copy-Item -LiteralPath $installer.FullName -Destination $target
+          $size = [math]::Round((Get-Item $target).Length / 1MB, 1)
+          "Installer: $target ($size MB)" >> $env:GITHUB_STEP_SUMMARY
+
+          # The updater reads latest.json from the release of the version it was offered.
+          $signature = "$($installer.FullName).sig"
+          if (Test-Path -LiteralPath $signature) {
+            Copy-Item -LiteralPath $signature -Destination "$target.sig"
+            $platform = @{
+              signature = (Get-Content -LiteralPath $signature -Raw).Trim()
+              url = "$env:REPOSITORY/releases/download/v$env:VERSION/$name"
+            }
+            [ordered]@{
+              version = $env:VERSION
+              notes = "$env:REPOSITORY/releases/tag/v$env:VERSION"
+              pub_date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+              platforms = [ordered]@{ 'windows-x86_64' = $platform; 'windows-x86_64-nsis' = $platform }
+            } | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8NoBOM dist-release/latest.json
+            'Signed for the updater: latest.json and the signature are attached.' >> $env:GITHUB_STEP_SUMMARY
+          }
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: AirPodsDesktop-${{ steps.version.outputs.version }}-${{ github.sha }}
+          path: dist-release/*
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Download installer
+        uses: actions/download-artifact@v5
+        with:
+          name: AirPodsDesktop-${{ needs.build.outputs.version }}-${{ github.sha }}
+          path: dist-release
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          bash scripts/release-version.sh notes "$VERSION" > release-notes.md
+          gh release create "$VERSION" dist-release/* \
+            --draft \
+            --verify-tag \
+            --title "AirPodsDesktop $VERSION" \
+            --notes-file release-notes.md

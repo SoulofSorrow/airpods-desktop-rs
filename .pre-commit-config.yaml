@@ -1,0 +1,53 @@
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=5120]
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^public/
+      - id: trailing-whitespace
+        exclude: ^public/|\.md$
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.10
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: no-tool-attribution
+        name: commit message without tool attribution
+        description: Commits are made by the author; no co-author trailers or generated-with footers.
+        language: pygrep
+        entry: '(?i)(co-authored-by:|generated with|claude)'
+        stages: [commit-msg]
+      - id: third-party-licenses
+        name: THIRD_PARTY_LICENSES.md up to date
+        entry: python tools/third-party-licenses/generate.py --check
+        language: system
+        files: ^(Cargo\.lock|package-lock\.json)$
+        pass_filenames: false
+      - id: rustfmt
+        name: rustfmt
+        entry: cargo fmt --all --
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: clippy
+        name: clippy
+        entry: cargo clippy --workspace --all-targets -- -D warnings
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: vue-tsc
+        name: vue-tsc
+        entry: npm run typecheck
+        language: system
+        files: \.(ts|vue)$
+        pass_filenames: false
