@@ -41,6 +41,7 @@ Written for coding agents as the primary reader.
 | `changes/2026-12-21-test-merge-guide.md` | Manual test plan and merge order |
 | `changes/2026-12-21-settings-window-deadlock.md` | Settings window stayed white on Windows |
 | `changes/2026-12-21-own-repository-updater.md` | Own repository, origin notice, third-party licenses, updater |
+| `changes/2026-12-21-license-check-encoding.md` | License check reads cargo output as UTF-8 on Windows |
 | `changes/2026-12-21-repository-standards.md` | `make tag` waits for the release, commit-msg hook, configuration and operations docs |
 
 ## Change file template

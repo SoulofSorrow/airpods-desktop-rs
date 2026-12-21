@@ -61,6 +61,8 @@ def rust_packages() -> list[Package]:
             check=True,
             capture_output=True,
             text=True,
+            # Windows would decode with the ANSI code page; cargo writes UTF-8.
+            encoding="utf-8",
         ).stdout
     except (OSError, subprocess.CalledProcessError) as error:
         sys.exit(f"cargo metadata failed: {error}")

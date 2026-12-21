@@ -14,7 +14,8 @@ Details: [docs/changes/2026-12-20-rust-tauri-rewrite.md](docs/changes/2026-12-20
 [docs/changes/2026-12-21-ear-detection-logging.md](docs/changes/2026-12-21-ear-detection-logging.md),
 [docs/changes/2026-12-21-ear-detection-settle.md](docs/changes/2026-12-21-ear-detection-settle.md),
 [docs/changes/2026-12-21-own-repository-updater.md](docs/changes/2026-12-21-own-repository-updater.md),
-[docs/changes/2026-12-21-repository-standards.md](docs/changes/2026-12-21-repository-standards.md)
+[docs/changes/2026-12-21-repository-standards.md](docs/changes/2026-12-21-repository-standards.md),
+[docs/changes/2026-12-21-license-check-encoding.md](docs/changes/2026-12-21-license-check-encoding.md)
 
 ### Added
 
