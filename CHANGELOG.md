@@ -5,7 +5,7 @@ SpriteOvO. Changes up to v0.7.0 are described in its
 [GitHub releases](https://github.com/SpriteOvO/AirPodsDesktop/releases); v0.7.1 was released in the
 fork [SoulofSorrow/AirPodsDesktop](https://github.com/SoulofSorrow/AirPodsDesktop).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-21
 
 Details: [docs/changes/2026-12-20-rust-tauri-rewrite.md](docs/changes/2026-12-20-rust-tauri-rewrite.md),
 [docs/changes/2026-12-21-remaining-features.md](docs/changes/2026-12-21-remaining-features.md),
