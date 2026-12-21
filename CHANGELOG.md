@@ -7,15 +7,8 @@ fork [SoulofSorrow/AirPodsDesktop](https://github.com/SoulofSorrow/AirPodsDeskto
 
 ## [Unreleased]
 
-### Added
-
-- Gitea mirror: `.gitea/workflows/ci.yml` lints and tests on Linux
-  ([docs/changes/2026-12-21-gitea-mirror.md](docs/changes/2026-12-21-gitea-mirror.md)).
-
 ### Fixed
 
-- Signed release builds no longer fail with "Missing comment in public key"
-  ([docs/changes/2026-12-21-updater-pubkey-build.md](docs/changes/2026-12-21-updater-pubkey-build.md)).
 - "Check now" in the settings shows that it is checking and says when the app is up to date
   ([docs/changes/2026-12-21-update-check-feedback.md](docs/changes/2026-12-21-update-check-feedback.md)).
 
@@ -33,6 +26,8 @@ Details: [docs/changes/2026-12-20-rust-tauri-rewrite.md](docs/changes/2026-12-20
 
 ### Added
 
+- Gitea mirror: `.gitea/workflows/ci.yml` lints and tests on Linux
+  ([docs/changes/2026-12-21-gitea-mirror.md](docs/changes/2026-12-21-gitea-mirror.md)).
 - Updates: a notification when a new version is out, and "Install now" in the settings and the
   tray menu. The installer is verified against a signature before it runs. Checks every six hours.
 - `NOTICE.md` with the origin of the project, and `THIRD_PARTY_LICENSES.md` with every package in
@@ -52,6 +47,8 @@ Details: [docs/changes/2026-12-20-rust-tauri-rewrite.md](docs/changes/2026-12-20
 
 ### Fixed
 
+- Signed release builds no longer fail with "Missing comment in public key"
+  ([docs/changes/2026-12-21-updater-pubkey-build.md](docs/changes/2026-12-21-updater-pubkey-build.md)).
 - The log no longer says playback was paused too long ago when nothing was paused; ear detection
   and media pausing log what they see.
 - Ear detection no longer pauses and resumes several times a second, or when the case closes:
