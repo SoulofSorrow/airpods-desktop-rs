@@ -104,7 +104,12 @@ jobs:
           }
           $arguments = @('run', 'tauri', 'build', '--', '--bundles', 'nsis', '--ci')
           if ($signed) {
-            '{"bundle":{"createUpdaterArtifacts":true}}' | Set-Content -Encoding utf8NoBOM updater.conf.json
+            # tauri build checks the new signature against plugins.updater.pubkey, which is empty in
+            # tauri.conf.json because the app gets the key at compile time.
+            [ordered]@{
+              bundle = @{ createUpdaterArtifacts = $true }
+              plugins = @{ updater = @{ pubkey = $env:APD_UPDATER_PUBKEY.Trim() } }
+            } | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8NoBOM updater.conf.json
             $arguments += @('--config', 'updater.conf.json')
           } else {
             'Unsigned build: the app cannot install updates itself.' >> $env:GITHUB_STEP_SUMMARY

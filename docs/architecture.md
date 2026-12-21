@@ -161,4 +161,6 @@ tray menu and as a banner in the settings. Nothing is installed without the user
 The release workflow signs with the secrets `TAURI_SIGNING_PRIVATE_KEY` and
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (created by `make updater-key`) and attaches
 `AirPodsDesktop-<version>-x64-setup.exe.sig` and `latest.json` to the release. Tag builds fail
-without the key, so every release can be installed by the updater.
+without the key, so every release can be installed by the updater. The workflow also writes the public key into
+`plugins.updater.pubkey` of the build configuration, because `tauri build` verifies the new
+signature against it; `src-tauri/tauri.conf.json` keeps it empty.
