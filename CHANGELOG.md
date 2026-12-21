@@ -5,6 +5,18 @@ SpriteOvO. Changes up to v0.7.0 are described in its
 [GitHub releases](https://github.com/SpriteOvO/AirPodsDesktop/releases); v0.7.1 was released in the
 fork [SoulofSorrow/AirPodsDesktop](https://github.com/SoulofSorrow/AirPodsDesktop).
 
+## [Unreleased]
+
+### Added
+
+- Gitea mirror: `.gitea/workflows/ci.yml` lints and tests on Linux
+  ([docs/changes/2026-12-21-gitea-mirror.md](docs/changes/2026-12-21-gitea-mirror.md)).
+
+### Fixed
+
+- Signed release builds no longer fail with "Missing comment in public key"
+  ([docs/changes/2026-12-21-updater-pubkey-build.md](docs/changes/2026-12-21-updater-pubkey-build.md)).
+
 ## [0.8.0] - 2026-12-21
 
 Details: [docs/changes/2026-12-20-rust-tauri-rewrite.md](docs/changes/2026-12-20-rust-tauri-rewrite.md),

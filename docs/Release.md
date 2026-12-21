@@ -46,6 +46,17 @@ rejects a tag whose version differs from any of the three version files.
 - With the previous release installed: the update is offered and "Install now" installs it
   (`docs/Testing.md`, phase U).
 
+## Gitea mirror
+
+The repository is also pushed to Gitea under the remote `gitea`; `origin` stays GitHub, because
+`make tag` pushes there and checks the release with `gh`. Gitea Actions runs only
+`.gitea/workflows/ci.yml`: lint and tests on Linux, no installer and no release, since the Gitea
+instance has no Windows runner and the updater reads GitHub releases. After a release on GitHub:
+
+```bash
+git push gitea main --tags
+```
+
 ## Code signing
 
 The installer is not signed. Windows SmartScreen warns until the release has a reputation or a

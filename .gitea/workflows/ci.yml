@@ -1,0 +1,72 @@
+# Gitea Actions reads .gitea/workflows and then ignores .github/workflows, so this file replaces
+# the GitHub workflow on the Gitea mirror. The mirror has no Windows runner: this job only lints and
+# tests what runs on Linux. Installers and releases are built by GitHub (.github/workflows/windows.yml).
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*.*.*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ gitea.workflow }}-${{ gitea.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Rust
+        run: |
+          if ! command -v rustup >/dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+          # cargo check of the Windows crates needs the target's standard library, not its linker.
+          rustup target add x86_64-pc-windows-msvc
+
+      - name: Set up Python tools
+        run: |
+          # The standalone installer avoids pip's externally managed environment error on newer
+          # images; the version matches .pre-commit-config.yaml.
+          curl -LsSf https://astral.sh/ruff/0.14.10/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lint
+        run: |
+          cargo fmt --all -- --check
+          # src-tauri needs the Windows toolchain to lint; apd-windows compiles to nothing here.
+          cargo clippy -p apd-core -p apd-windows --all-targets --locked -- -D warnings
+          cargo check --workspace --target x86_64-pc-windows-msvc --locked
+          npm run typecheck
+          ruff check tools
+          ruff format --check tools
+          python3 tools/third-party-licenses/generate.py --check
+
+      - name: Test
+        run: |
+          cargo test -p apd-core --locked
+          npm test
