@@ -16,6 +16,8 @@ fork [SoulofSorrow/AirPodsDesktop](https://github.com/SoulofSorrow/AirPodsDeskto
 
 - Signed release builds no longer fail with "Missing comment in public key"
   ([docs/changes/2026-12-21-updater-pubkey-build.md](docs/changes/2026-12-21-updater-pubkey-build.md)).
+- "Check now" in the settings shows that it is checking and says when the app is up to date
+  ([docs/changes/2026-12-21-update-check-feedback.md](docs/changes/2026-12-21-update-check-feedback.md)).
 
 ## [0.8.0] - 2026-12-21
 

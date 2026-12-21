@@ -21,6 +21,8 @@ const update = ref<UpdateInfo | null>(null);
 /** Download progress in percent while installing, `null` before the first chunk. */
 const installing = ref(false);
 const installProgress = ref<number | null>(null);
+/** State of a check started with the button; "current" when no newer release was found. */
+const updateCheck = ref<"idle" | "checking" | "current">("idle");
 const error = ref<string | null>(null);
 const section = ref("general");
 const unlisten: (() => void)[] = [];
@@ -117,7 +119,11 @@ async function restoreDefaults(): Promise<void> {
 }
 
 async function checkUpdate(): Promise<void> {
-  update.value = (await run(api.checkUpdate)) ?? null;
+  updateCheck.value = "checking";
+  const result = await run(api.checkUpdate);
+  // undefined means the check failed; run() shows the error then.
+  update.value = result ?? null;
+  updateCheck.value = result === null ? "current" : "idle";
 }
 
 async function installUpdate(): Promise<void> {
@@ -540,8 +546,13 @@ onBeforeUnmount(() => {
         <h2>AirPodsDesktop {{ info.version }}</h2>
         <div class="group">
           <div class="row">
-            <span>{{ t("update.title") }}</span>
-            <button type="button" @click="checkUpdate">{{ t("update.title") }}</button>
+            <span>
+              {{ t("update.title") }}
+              <span v-if="updateCheck === 'current'" class="muted update-status">{{ t("update.upToDate") }}</span>
+            </span>
+            <button type="button" class="check-update" :disabled="updateCheck === 'checking'" @click="checkUpdate">
+              {{ updateCheck === "checking" ? t("update.checking") : t("update.check") }}
+            </button>
           </div>
           <label class="row">
             <span>{{ t("update.preview") }}</span>

@@ -30,6 +30,7 @@ Settings > Device > "Open logs directory" opens the log folder. Log times are UT
 | `The AirPods are the default output now.` / `Switched the default output back.` | `autoSwitchOutput` |
 | `Microphone muted while the AirPods are off.` / `Microphone unmuted.` | `muteMicWhenRemoved` |
 | `Version <v> is available at <url>` | Update found |
+| `Update check: version <v> is available.` / `Update check: no newer release.` / `Update check failed: <error>` | Result of "Check now" in the settings |
 | `Downloading version <v> from <url>` / `Download finished; starting the installer.` | Update being installed |
 | `Installing version <v> failed: <error>` | Update failed; the app keeps running |
 | `Popup shown (activate: ...)` / `Popup hidden.` / `Click outside the popup; hiding it.` | Popup window |
@@ -44,6 +45,7 @@ Settings > Device > "Open logs directory" opens the log folder. Log times are UT
 | Pauses and resumes by itself | `Ear detection sees` alternating faster than 1 s | Reported values held longer than 1 s; attach the log to an issue |
 | Popup does not open on tray click | `Popup shown` without `Popup hidden` | Fixed in 0.8.0; otherwise restart the app and attach the log |
 | Shortcut not saved | Error message in the settings | Another app owns it; choose another combination |
+| "Check now" finds nothing | `Update check: no newer release.` | Expected while the newest release is a draft or not newer than the installed version |
 | "Install now" missing | `installable` false: build without `UPDATER_PUBKEY` | Use an installer from a release |
 | Update fails | `Installing version ... failed` | Network or proxy; the signature did not match (do not bypass); install from the release page |
 | White settings window | Log around the click | Fixed in 0.8.0 (window built off the main thread) |

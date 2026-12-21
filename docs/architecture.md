@@ -157,6 +157,9 @@ tray menu and as a banner in the settings. Nothing is installed without the user
   (`plugins.updater.windows.installMode` in `tauri.conf.json`), which replaces the app and starts
   it again. One install at a time (`INSTALLING`).
 - The tray entry opens the settings when the update is installable, otherwise the release page.
+- "Check now" in Settings > About runs `check_update`, which logs its result; the page shows
+  "Checking..." while it runs and "up to date" when nothing newer was found. Draft releases are
+  invisible to the API, so they are never offered.
 
 The release workflow signs with the secrets `TAURI_SIGNING_PRIVATE_KEY` and
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (created by `make updater-key`) and attaches

@@ -195,8 +195,13 @@ pub async fn check_update(app: AppHandle) -> CommandResult<Option<UpdateInfo>> {
     let settings = app.state::<AppState>().settings();
     let result = tauri::async_runtime::spawn_blocking(move || update::check(&settings))
         .await
-        .map_err(|error| error.to_string())?
         .map_err(|error| error.to_string())?;
+    match &result {
+        Ok(Some(info)) => log::info!("Update check: version {} is available.", info.version),
+        Ok(None) => log::info!("Update check: no newer release."),
+        Err(error) => log::warn!("Update check failed: {error}"),
+    }
+    let result = result.map_err(|error| error.to_string())?;
     update::apply(&app, result.clone());
     Ok(result)
 }

@@ -45,6 +45,7 @@ Written for coding agents as the primary reader.
 | `changes/2026-12-21-repository-standards.md` | `make tag` waits for the release, commit-msg hook, configuration and operations docs |
 | `changes/2026-12-21-updater-pubkey-build.md` | Signed release build passes the updater public key to `tauri build` |
 | `changes/2026-12-21-gitea-mirror.md` | Gitea mirror with a Linux lint and test workflow |
+| `changes/2026-12-21-update-check-feedback.md` | Update check button shows progress and "up to date" |
 
 ## Change file template
 

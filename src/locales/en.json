@@ -113,5 +113,8 @@
   "update.downloading": "Downloading...",
   "update.installing": "Installing...",
   "about.licenses": "Third-party licenses",
-  "about.basedOn": "Based on AirPodsDesktop by SpriteOvO"
+  "about.basedOn": "Based on AirPodsDesktop by SpriteOvO",
+  "update.check": "Check now",
+  "update.checking": "Checking...",
+  "update.upToDate": "AirPodsDesktop is up to date"
 }
