@@ -32,7 +32,7 @@ Dependency direction: `apd-core` knows nothing about Windows or Tauri; `apd-wind
 
 `make` lists all targets. The important ones: `make dev`, `make check` (what CI runs), `make build`.
 On Linux, `cargo test -p apd-core`, `cargo check --target x86_64-pc-windows-msvc` and `npm test` work
-without the Windows toolchain.
+without the Windows toolchain; the Windows check needs `llvm-rc` (package `llvm`).
 
 ## Coding Style
 

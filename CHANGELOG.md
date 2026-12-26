@@ -5,6 +5,13 @@ SpriteOvO. Changes up to v0.7.0 are described in its
 [GitHub releases](https://github.com/SpriteOvO/AirPodsDesktop/releases); v0.7.1 was released in the
 fork [SoulofSorrow/AirPodsDesktop](https://github.com/SoulofSorrow/AirPodsDesktop).
 
+## [Unreleased]
+
+### Fixed
+
+- The Gitea workflow installs `llvm-rc`, which the check for Windows needs on Linux
+  ([docs/changes/2026-12-26-gitea-llvm-rc.md](docs/changes/2026-12-26-gitea-llvm-rc.md)).
+
 ## [0.8.1] - 2026-12-21
 
 ### Fixed
